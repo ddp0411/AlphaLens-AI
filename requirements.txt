@@ -1,11 +1,13 @@
 fastapi
 uvicorn
-langchain
+langchain-core
+langchain-community
+langchain-groq
+langchain-huggingface
+langchain-text-splitters
 langgraph
 langsmith
-openai
 pypdf
-tiktoken
 python-dotenv
 yfinance
 alpha_vantage

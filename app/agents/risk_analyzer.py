@@ -1,18 +1,18 @@
-from langchain.chat_models import ChatOpenAI
-from langchain.prompts import ChatPromptTemplate
-from langchain.tools import tool
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
 
-llm = ChatOpenAI(temperature=0.3)
+from app.llm.llm import get_llm
 
-@tool
+prompt = ChatPromptTemplate.from_template("""
+Given the following stock data, identify potential financial risks:
+
+{stock_info}
+
+Provide a short risk summary (5 bullet points max).
+""")
+
+
 def analyze_risk(stock_info: dict) -> str:
     """Analyze financial risk from stock data."""
-    prompt = ChatPromptTemplate.from_template("""
-    Given the following stock data, identify potential financial risks:
-    
-    {stock_info}
-    
-    Provide a short risk summary.
-    """)
-    chain = prompt | llm
+    chain = prompt | get_llm(0.3) | StrOutputParser()
     return chain.invoke({"stock_info": stock_info})

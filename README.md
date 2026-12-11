@@ -60,8 +60,9 @@ cd agentfinance-ai
 
 2. 📦 Create .env File
 
-ALPHA_VANTAGE_API_KEY=your_alpha_key
-OPENAI_API_KEY=your_openai_key
+GROQ_API_KEY=your_groq_key
+GROQ_MODEL=openai/gpt-oss-120b
+ALPHA_VANTAGE_API_KEY=your_alpha_key   (optional)
 
 3. 📥 Install Dependencies
 
@@ -71,13 +72,13 @@ pip install -r requirements.txt
 
 Place PDFs into data/sec_filings/, then run:
 
-python -c "from app.llm.summarizer import ingest_filings; ingest_filings()"
+python -m app.llm.summarizer
 
 5. 🚀 Run Locally
 
 uvicorn app.main:app --reload
 
-Visit: http://localhost:8000
+Visit: http://localhost:8000/ui/
 
 
 🚀 Deployment on Render (No Docker)
@@ -105,7 +106,7 @@ Start Command: uvicorn app.main:app --host=0.0.0.0 --port=10000
 
 ALPHA_VANTAGE_API_KEY
 
-OPENAI_API_KEY
+GROQ_API_KEY
 
 
 
@@ -152,7 +153,7 @@ LangGraph Node Flow
 
 LangSmith Evaluation
 
-OpenAI GPT APIs
+Groq LLM API (openai/gpt-oss-120b) + local HuggingFace embeddings
 
 FAISS Vector Retrieval from SEC PDFs
 

@@ -1,10 +1,14 @@
-from fastapi import APIRouter
-from app.chains.langgraph_pipeline import build_graph
+from fastapi import APIRouter, HTTPException
+
+from app.chains.langgraph_pipeline import graph
 
 router = APIRouter()
 
+
 @router.get("/run")
 def get_recommendation(symbol: str):
-    pipeline = build_graph()
-    result = pipeline.invoke({"symbol": symbol})
-    return {"recommendation": result}
+    try:
+        result = graph.invoke({"symbol": symbol})
+    except RuntimeError as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    return result

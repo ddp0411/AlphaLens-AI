@@ -1,24 +1,35 @@
-from langchain.tools import tool
 import yfinance as yf
 from alpha_vantage.timeseries import TimeSeries
+
 from app.config import Config
 
-@tool
+# Only the fields the LLM needs. The full yfinance .info dict is too big for the prompt.
+YF_FIELDS = [
+    "longName", "sector", "industry", "currentPrice", "previousClose", "marketCap",
+    "trailingPE", "forwardPE", "pegRatio", "priceToBook", "beta", "dividendYield",
+    "fiftyTwoWeekHigh", "fiftyTwoWeekLow", "fiftyDayAverage", "twoHundredDayAverage",
+    "totalRevenue", "revenueGrowth", "earningsGrowth", "profitMargins", "operatingMargins",
+    "returnOnEquity", "debtToEquity", "currentRatio", "freeCashflow", "totalCash", "totalDebt",
+    "recommendationKey", "targetMeanPrice", "numberOfAnalystOpinions",
+]
+
+
 def fetch_stock_data(symbol: str) -> dict:
-    """Fetch real-time stock data using yfinance and Alpha Vantage."""
-    ts = TimeSeries(key=Config.ALPHA_VANTAGE_API_KEY, output_format='json')
-    try:
-        alpha_data, _ = ts.get_quote_endpoint(symbol)
-    except:
-        alpha_data = {}
+    """Fetch stock data from yfinance, plus Alpha Vantage quote if a key is set."""
+    symbol = symbol.strip().upper()
 
+    yf_data = {}
     try:
-        yf_data = yf.Ticker(symbol).info
-    except:
-        yf_data = {}
+        info = yf.Ticker(symbol).info or {}
+        yf_data = {k: info[k] for k in YF_FIELDS if info.get(k) is not None}
+    except Exception as e:
+        yf_data = {"error": str(e)}
 
-    return {
-        "symbol": symbol,
-        "alpha_vantage": alpha_data,
-        "yfinance": yf_data
-    }
+    alpha_data = {}
+    if Config.ALPHA_VANTAGE_API_KEY:
+        try:
+            alpha_data, _ = TimeSeries(key=Config.ALPHA_VANTAGE_API_KEY, output_format="json").get_quote_endpoint(symbol)
+        except Exception as e:
+            alpha_data = {"error": str(e)}
+
+    return {"symbol": symbol, "yfinance": yf_data, "alpha_vantage": alpha_data}

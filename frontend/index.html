@@ -1,15 +1,27 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>AgentFinance AI</title>
+  <meta charset="utf-8">
+  <title>AlphaLens AI</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>AgentFinance AI</h1>
-  <input id="symbol" placeholder="Enter stock symbol" />
-  <button onclick="getRecommendation()">Get Recommendation</button>
-  <pre id="result"></pre>
+  <h1>AlphaLens AI</h1>
+
+  <section>
+    <h2>Stock recommendation</h2>
+    <input id="symbol" placeholder="Stock symbol, e.g. AAPL" />
+    <button id="recBtn" onclick="getRecommendation()">Get Recommendation</button>
+    <div id="recOut"></div>
+  </section>
+
+  <section>
+    <h2>Ask the SEC filings</h2>
+    <input id="query" placeholder="e.g. What are the main risk factors?" size="50" />
+    <button id="askBtn" onclick="askQuestion()">Ask</button>
+    <pre id="askOut"></pre>
+  </section>
+
   <script src="script.js"></script>
 </body>
 </html>
